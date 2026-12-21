@@ -1,3 +1,8 @@
+# quantities 0.2.5
+
+- Fix error in `cbind()`/`rbind()` methods with R-devel, where the matched call
+  now contains the name of the method (#16).
+
 # quantities 0.2.4
 
 - Improve `cbind` arg name deparsing.

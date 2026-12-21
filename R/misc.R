@@ -151,21 +151,25 @@ t.quantities <- function(x) reclass(NextMethod())
 #' (m <- rbind(m, z)) # insert a row
 #'
 #' @export
-cbind.quantities <- function(..., deparse.level = 1) {
-  dots <- .deparse(list(...), substitute(list(...)), deparse.level)
+cbind.quantities <- function(..., deparse.level = 1)
+  .bind("cbind", list(...), substitute(list(...)), deparse.level)
+
+#' @rdname cbind.quantities
+#' @export
+rbind.quantities <- function(..., deparse.level = 1)
+  .bind("rbind", list(...), substitute(list(...)), deparse.level)
+
+.bind <- function(call, dots, symarg, deparse.level) {
+  dots <- .deparse(dots, symarg, deparse.level)
   stopifnot(all(sapply(dots, inherits, "units")))
   u <- units(dots[[1]])
   dots <- lapply(dots, set_units, u, mode="standard")
-  call <- as.character(match.call()[[1]])
+  # call by name, because errors <= 0.4.5 relies on the matched call
   assign(call, getS3method(call, "errors"))
   value <- do.call(call, c(dots, deparse.level=deparse.level))
   attr(value, "units") <- u
   reclass(value)
 }
-
-#' @rdname cbind.quantities
-#' @export
-rbind.quantities <- cbind.quantities
 
 #' @export
 str.quantities <- function(object, ...) {
