@@ -15,4 +15,5 @@ test_that("summary methods work properly", {
   expect_quantities(mean(x), mean(xval), units(mean(xu)), errors(mean(xe)))
   expect_quantities(weighted.mean(x), weighted.mean(xval), units(weighted.mean(xu)), errors(weighted.mean(xe)))
   expect_quantities(median(x), median(xval), units(median(xu)), errors(median(xe)))
+  expect_equal(as.numeric(summary(x)), as.numeric(summary(xval)))
 })

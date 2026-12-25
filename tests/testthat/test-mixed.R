@@ -77,6 +77,7 @@ test_that("mixed units are converted with their errors", {
   expect_mixed(z, c(1, 200, 3), c("m", "cm", "s"), c(0.1, 20, 0.3))
   expect_quantities(as_units(z[1:2]), 1:2, "m", 1:2/10)
   expect_error(as_units(z))
+  expect_identical(as_units(x), x)
   expect_error(set_units(z, "m"))
   expect_equal(as.numeric(errors_max(z)), c(1.1, 220, 3.3))
   expect_equal(as.numeric(errors_min(z)), c(0.9, 180, 2.7))
@@ -130,6 +131,14 @@ test_that("missing values need no unit", {
   expect_equal(length(c(z, NA)), 4)
 })
 
+test_that("vectors with mixed units can be empty", {
+  expect_mixed(z[0], numeric(0), character(0), numeric(0))
+  expect_mixed(z[0] * 2, numeric(0), character(0), numeric(0))
+  expect_mixed(z[0] * z, numeric(0), character(0), numeric(0))
+  expect_equal(z[0] == z[0], logical(0))
+  expect_quantities(as_units(z[0]), numeric(0), unitless, numeric(0))
+})
+
 test_that("names of mixed units are kept", {
   names(z) <- c("a", "b", "c")
   expect_named(z * 2, names(z))
@@ -149,6 +158,8 @@ test_that("mixed units have other methods", {
   expect_equal(format(z), c("1.0(1) [m]", "2.0(2) [m]", "3.0(3) [s]"))
   expect_output(print(z), "m (2), s (1)", fixed=TRUE)
   expect_output(str(z), "m (2), s (1)", fixed=TRUE)
+  # quantiles of different units have no meaning
+  expect_equal(summary(z), summary(drop_errors(z)))
   expect_mixed(data.frame(z=z)$z, 1:3, c("m", "m", "s"), 1:3/10)
 })
 
