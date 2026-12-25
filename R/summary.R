@@ -21,3 +21,9 @@ weighted.mean.quantities <- function(x, ...) {
 
 #' @export
 median.quantities <- mean.quantities
+
+#' @export
+summary.quantities <- function(object, ...) {
+  if (.is_mixed(object)) return(summary(.mixed_values(object), ...))
+  NextMethod()
+}

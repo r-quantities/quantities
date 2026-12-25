@@ -45,10 +45,19 @@ Set or retrieve measurement units to/from numeric vectors and convert units
 For objects of class \code{quantities}, methods \code{`units<-`()}
 and \code{set_units()} automatically convert the associated uncertainty to
 the new unit (see examples below).
+
+Vectors with mixed units also have uncertainty (see \code{\link{errors}}).
+They are obtained with \code{mixed_units()}, with \code{c()} and the argument
+\code{allow_mixed=TRUE}, or by parsing (see \code{\link{parse_quantities}}).
 }
 \examples{
 (x <- set_quantities(1:5, m, 0.01))
 set_units(x, cm)
+
+# mixed units
+(x <- c(x[1:2], set_quantities(3, s, 0.2), allow_mixed=TRUE))
+x[[3]]
+errors(x)
 
 }
 \seealso{

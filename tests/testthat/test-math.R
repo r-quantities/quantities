@@ -24,7 +24,12 @@ test_that("math methods work properly", {
   xu <- set_units(xval, xunt, mode="standard")
   xe <- set_errors(xval, xerr)
 
-  expect_error(sqrt(x))
+  # units < 2.0 does not support fractional powers
+  if (packageVersion("units") < "1.99") {
+    expect_error(sqrt(x))
+  } else {
+    expect_quantities(sqrt(x), sqrt(xval), units(sqrt(xu)), errors(sqrt(xe)))
+  }
   expect_quantities(sqrt(x^2), sqrt(xval^2), units(sqrt(xu^2)), errors(sqrt(xe^2)))
   expect_quantities(log(x), log(xval), units(log(xu)), errors(log(xe)))
   expect_quantities(log10(x), log(xval, 10), units(log(xu, 10)), errors(log(xe, 10)))
