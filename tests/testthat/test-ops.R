@@ -21,6 +21,33 @@ test_that("arithmetic operators work properly", {
   expect_quantities(x %/% y, xval %/% yval, units(xu %/% yu), errors(xe %/% ye))
 })
 
+test_that("operands with different units are converted with their errors", {
+  x <- set_quantities(1000, "m", 3)
+  y <- set_quantities(2, "km", 0.004)
+
+  expect_quantities(x + y, 3000, "m", 5)
+  expect_quantities(x - y, -1000, "m", 5)
+  expect_quantities(y + x, 3, "km", 0.005)
+  expect_quantities(y - x, 1, "km", 0.005)
+
+  z <- set_units(x, "km")
+  expect_quantities(y %% x, 0, "km", as.numeric(errors(y %% z)))
+
+  # the value depends on the version of units, but not the error
+  x <- set_quantities(10, "celsius", 3)
+  y <- set_quantities(50, "fahrenheit", 7.2)
+  expect_equal(attr(x + set_quantities(1, "K", 4), "errors"), 5)
+  expect_equal(attr(x - set_quantities(1, "K", 4), "errors"), 5)
+  expect_equal(attr(x - y, "errors"), 5)
+
+  compare.old <- options(errors.compare.probabilistic=TRUE)
+  on.exit(options(compare.old))
+  x <- set_quantities(1000, "m", 100)
+  y <- set_quantities(1.05, "km", 0.1)
+  expect_equal(x < y, x < set_units(y, "m"))
+  expect_equal(y > x, y > set_units(x, "km"))
+})
+
 test_that("logical operators work as expected", {
   xval <- 1.1:10.1/100
   yval <- xval - 0.001
