@@ -2,6 +2,9 @@
 
 - Fix error in `cbind()`/`rbind()` methods with R-devel, where the matched call
   now contains the name of the method (#16).
+- Fix uncertainties provided in units with a different zero, such as K for
+  degrees Celsius, in `quantities<-` and `set_quantities()`.
+- Prepare for the next major version of `units`.
 
 # quantities 0.2.4
 

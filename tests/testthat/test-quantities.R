@@ -185,4 +185,20 @@ test_that("unit conversion of errors works correctly", {
   yval <- as.numeric(set_units(set_units(xval, "celsius"), "Fahrenheit"))
   expect_quantities(x, xval, "celsius", rep(1/diff(yval), 2))
   expect_quantities(y, yval, "Fahrenheit", rep(xerr*diff(yval), 2))
+
+  x <- set_quantities(xval, "celsius", set_units(1, "K"))
+  expect_quantities(x, xval, "celsius", c(1, 1))
+  errors(x) <- errors(x)
+  expect_quantities(x, xval, "celsius", c(1, 1))
+
+  x <- set_quantities(xval, "m", set_units(1, "mm"))
+  expect_quantities(x, xval, "m", c(0.001, 0.001))
+  expect_error(set_quantities(xval, "m", set_units(1, "s")))
+
+  # units < 2.0 does not support units of differences
+  skip_if_not_installed("units", "1.99")
+  x <- set_quantities(xval, "celsius", set_units(1, "delta_celsius"))
+  expect_quantities(x, xval, "celsius", c(1, 1))
+  x <- set_quantities(xval, "dBm", set_units(1, "dB"))
+  expect_quantities(x, xval, "dBm", c(1, 1))
 })

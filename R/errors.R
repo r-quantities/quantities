@@ -35,6 +35,36 @@ errors.units <- function(x) {
   xx
 }
 
+# Uncertainty as a number in the units of x. An uncertainty is a difference, not
+# a point of the scale: 1 K is 1 degree Celsius.
+.convert_errors <- function(value, x) {
+  from <- units(value)
+  to <- units(x)
+  value <- as.numeric(value)
+  number <- as.numeric(x)
+  convert <- function(x, from, to) {
+    x <- set_units(x, from, mode="standard")
+    as.numeric(set_units(x, to, mode="standard"))
+  }
+
+  if (identical(from, to))
+    return(value)
+
+  # units of differences that cannot be converted, such as dB for dBm
+  if (!ud_are_convertible(from, to)) {
+    xx <- set_units(number, to, mode="standard") +
+      set_units(value, from, mode="standard")
+    return(as.numeric(set_units(xx, to, mode="standard")) - number)
+  }
+
+  # both units have the same zero
+  if (convert(0, from, to) == 0)
+    return(convert(value, from, to))
+
+  # otherwise, move x by the uncertainty in the units of the latter
+  convert(convert(number, to, from) + value, from, to) - number
+}
+
 #' @name errors
 #' @export
 errors.mixed_units <- function(x) structure(lapply(x, errors), class=class(x))
@@ -42,13 +72,8 @@ errors.mixed_units <- function(x) structure(lapply(x, errors), class=class(x))
 #' @name errors
 #' @export
 `errors<-.units` <- function(x, value) {
-  if (inherits(value, "units")) {
-    xx <- x
-    quantities(xx) <- list(units(value), NULL)
-    xx <- xx + value
-    units(xx) <- units(x)
-    value <- as.numeric(xx) - as.numeric(x)
-  }
+  if (inherits(value, "units"))
+    value <- .convert_errors(value, x)
   xx <- if (inherits(x, "quantities"))
     NextMethod() else getS3method("errors<-", "numeric")(x, value)
   reclass(xx)
