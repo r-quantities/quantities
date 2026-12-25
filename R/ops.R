@@ -14,6 +14,9 @@
 #' a %% set_quantities(2)
 #' @export
 Ops.quantities <- function(e1, e2) {
+  if (.is_mixed(e1) || (!missing(e2) && .is_mixed(e2)))
+    return(.mixed_ops(e1, e2, .Generic))
+
   simplify.old <- units_options("simplify")
 
   if (!.Generic %in% c("*", "/", "%/%") || isFALSE(simplify.old))

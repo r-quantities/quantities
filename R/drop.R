@@ -19,13 +19,18 @@ drop_quantities.quantities <- function(x) drop_errors(drop_units(x))
 #' @name drop_quantities
 #' @export
 drop_units.quantities <- function(x) {
+  if (.is_mixed(x))
+    return(set_errors(drop_units(drop_errors(x)), attr(x, "errors")))
   class(x) <- setdiff(class(x), "quantities")
   NextMethod()
 }
 
 #' @name drop_quantities
 #' @export
-drop_errors.quantities <- drop_units.quantities
+drop_errors.quantities <- function(x) {
+  class(x) <- setdiff(class(x), "quantities")
+  NextMethod()
+}
 
 #' @name drop_quantities
 #' @export

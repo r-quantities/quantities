@@ -67,7 +67,13 @@ errors.units <- function(x) {
 
 #' @name errors
 #' @export
-errors.mixed_units <- function(x) structure(lapply(x, errors), class=class(x))
+errors.mixed_units <- function(x) {
+  if (is.list(x)) # units < 2.0
+    return(structure(lapply(x, errors), class=class(x)))
+  xx <- if (.is_mixed(x)) attr(x, "errors") else ifelse(is.na(x), NA, 0)
+  attributes(xx) <- attributes(.mixed_values(x))
+  xx
+}
 
 #' @name errors
 #' @export
@@ -81,8 +87,22 @@ errors.mixed_units <- function(x) structure(lapply(x, errors), class=class(x))
 
 #' @name errors
 #' @export
-`errors<-.mixed_units` <- function(x, value)
-  structure(mapply(set_errors, x, value, SIMPLIFY=FALSE), class=class(x))
+`errors<-.mixed_units` <- function(x, value) {
+  if (is.list(x)) # units < 2.0
+    return(structure(mapply(set_errors, x, value, SIMPLIFY=FALSE), class=class(x)))
+  x <- .mixed_values(x)
+  if (is.null(value)) return(x)
+
+  stopifnot(any(length(value) == c(length(x), 1L)))
+  value <- rep(value, length.out=length(x))
+  if (inherits(value, c("units", "mixed_units"))) {
+    e <- rep(NA_real_, length(x))
+    for (i in .mixed_groups(x, value))
+      e[i] <- .convert_errors(as_units(value[i]), as_units(x[i]))
+    value <- e
+  }
+  .mixed(x, value)
+}
 
 #' @name errors
 #' @export
@@ -97,10 +117,22 @@ set_errors.mixed_units <- getS3method("set_errors", "numeric")
 errors_max.units <- function(x)
   set_units(errors_max(drop_units(x)), units(x), mode="standard")
 
+#' @export
+errors_max.quantities <- function(x) {
+  if (.is_mixed(x)) return(.mixed_shift(x, attr(x, "errors")))
+  NextMethod()
+}
+
 #' @name errors
 #' @export
 errors_min.units <- function(x)
   set_units(errors_min(drop_units(x)), units(x), mode="standard")
+
+#' @export
+errors_min.quantities <- function(x) {
+  if (.is_mixed(x)) return(.mixed_shift(x, -attr(x, "errors")))
+  NextMethod()
+}
 
 #' Handle Correlations Between \code{quantities} Objects
 #'

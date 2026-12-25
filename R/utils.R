@@ -1,4 +1,5 @@
 reclass <- function(x) {
+  if (.is_mixed(x)) return(x)
   if (!is.null(attr(x, "units")) && !is.null(attr(x, "errors")))
     class(x) <- c("quantities", "units", "errors")
   x

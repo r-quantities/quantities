@@ -19,19 +19,43 @@
 #' z[, 2]
 #'
 #' @export
-`[.quantities` <- function(x, ...) reclass(NextMethod())
+`[.quantities` <- function(x, ...) {
+  if (.is_mixed(x)) return(.mixed_apply(x, `[`, ...))
+  reclass(NextMethod())
+}
 
 #' @rdname Extract.quantities
 #' @export
-`[[.quantities` <- `[.quantities`
+`[[.quantities` <- function(x, ...) {
+  if (.is_mixed(x)) {
+    xx <- .mixed_values(x)[[...]]
+    if (inherits(xx, "units")) errors(xx) <- .mixed_errors(x)[[...]]
+    return(xx)
+  }
+  reclass(NextMethod())
+}
 
 #' @rdname Extract.quantities
 #' @export
-`[<-.quantities` <- function(x, ..., value) reclass(NextMethod())
+`[<-.quantities` <- function(x, ..., value) {
+  if (.is_mixed(x)) {
+    value <- .as_mixed(value)
+    return(.mixed(`[<-`(.mixed_values(x), ..., value=.mixed_values(value)),
+                  `[<-`(.mixed_errors(x), ..., value=.mixed_errors(value))))
+  }
+  reclass(NextMethod())
+}
 
 #' @rdname Extract.quantities
 #' @export
-`[[<-.quantities` <- `[<-.quantities`
+`[[<-.quantities` <- function(x, ..., value) {
+  if (.is_mixed(x)) {
+    stopifnot(length(..1) == 1, length(value) == 1)
+    x[...] <- value
+    return(x)
+  }
+  reclass(NextMethod())
+}
 
 #' Replicate Elements of Vectors and Lists
 #'
@@ -43,7 +67,10 @@
 #' rep(set_quantities(1, m/s, 0.1), 4)
 #'
 #' @export
-rep.quantities <- function(x, ...) reclass(NextMethod())
+rep.quantities <- function(x, ...) {
+  if (.is_mixed(x)) return(.mixed_apply(x, rep, ...))
+  reclass(NextMethod())
+}
 
 #' Combine Values into a Vector or List
 #'
@@ -55,7 +82,10 @@ rep.quantities <- function(x, ...) reclass(NextMethod())
 #' c(set_quantities(1, m/s, 0.2), set_quantities(30, km/h, 0.1))
 #'
 #' @export
-c.quantities <- function(...) reclass(NextMethod())
+c.quantities <- function(...) {
+  if (.is_mixed(..1)) return(.mixed_c(...))
+  reclass(NextMethod())
+}
 
 #' Lagged Differences
 #'
@@ -87,6 +117,7 @@ diff.quantities <- function(x, lag = 1L, differences = 1L, ...) reclass(NextMeth
 #'
 #' @export
 as.data.frame.quantities <- function(x, ...) {
+  if (.is_mixed(x)) return(NextMethod())
   dfapply(as.data.frame(drop_units(x), ...), as_units, units(x))
 }
 
@@ -101,7 +132,11 @@ as.data.frame.quantities <- function(x, ...) {
 #' as.list(x)
 #'
 #' @export
-as.list.quantities <- function(x, ...) reclass(NextMethod())
+as.list.quantities <- function(x, ...) {
+  if (.is_mixed(x))
+    return(setNames(lapply(seq_along(x), function(i) x[[i]]), names(x)))
+  reclass(NextMethod())
+}
 
 #' Coerce to a Matrix
 #'
@@ -173,6 +208,7 @@ rbind.quantities <- function(..., deparse.level = 1)
 
 #' @export
 str.quantities <- function(object, ...) {
+  if (.is_mixed(object)) return(NextMethod())
   gr <- units_options("group")
   unit_string <- paste0(gr[1], as.character(attr(object, "units")), gr[2])
   err <- capture.output(str(drop_units(object), ...))
@@ -180,7 +216,12 @@ str.quantities <- function(object, ...) {
 }
 
 #' @export
-duplicated.quantities <- getS3method("duplicated", "errors")
+duplicated.quantities <- function(x, incomparables = FALSE, ...) {
+  if (.is_mixed(x))
+    x <- data.frame(as.numeric(x), attr(x, "errors"), .mixed_text(x))
+  else class(x) <- "errors"
+  duplicated(x, incomparables, ...)
+}
 
 #' @export
 anyDuplicated.quantities <- getS3method("anyDuplicated", "errors")
@@ -188,3 +229,10 @@ anyDuplicated.quantities <- getS3method("anyDuplicated", "errors")
 #' @export
 unique.quantities <- function(x, incomparables = FALSE, ...)
   reclass(getS3method("unique", "errors")(x, incomparables, ...))
+
+#' @export
+format.quantities <- function(x, ...) {
+  if (.is_mixed(x))
+    return(vapply(as.list(x), format, "", ...))
+  NextMethod()
+}
