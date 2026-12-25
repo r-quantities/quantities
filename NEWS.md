@@ -4,6 +4,8 @@
   now contains the name of the method (#16).
 - Fix uncertainties provided in units with a different zero, such as K for
   degrees Celsius, in `quantities<-` and `set_quantities()`.
+- Fix operations between `quantities` and objects of class `units` or `errors`,
+  which operated with the numbers only, with a warning (R >= 4.3.0).
 - Fix `mixed_units()` for `errors` objects, which lost the uncertainty.
 - Prepare for the next major version of `units` (2.0). With it, vectors of
   quantities with mixed units are `quantities` too: `set_units()` keeps the

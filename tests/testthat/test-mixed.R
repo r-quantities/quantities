@@ -110,6 +110,17 @@ test_that("mixed units follow the rules of quantities", {
                c(10, 3), c("celsius", "s"), 1:2)
 })
 
+test_that("mixed units operate with units, errors and other mixed units", {
+  skip_if(getRversion() < "4.3.0") # chooseOpsMethod
+  u <- mixed_units(1:3, c("m", "m", "s"))
+  expect_mixed(z + u, 1:3*2, c("m", "m", "s"), 1:3/10)
+  expect_mixed(u + z, 1:3*2, c("m", "m", "s"), 1:3/10)
+  expect_equal(z == u, rep(TRUE, 3))
+  expect_mixed(z * set_units(2, "m"), 1:3*2, c("m^2", "m^2", "m*s"), 1:3/5)
+  expect_mixed(z * set_errors(2, 0), 1:3*2, c("m", "m", "s"), 1:3/5)
+  expect_mixed(u * y, 1:3*3, c("m*s", "m*s", "s^2"), 1:3*0.3)
+})
+
 test_that("missing values need no unit", {
   z[2] <- NA
   expect_true(is.na(z[[2]]))

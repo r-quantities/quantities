@@ -48,6 +48,28 @@ test_that("operands with different units are converted with their errors", {
   expect_equal(y > x, y > set_units(x, "km"))
 })
 
+test_that("the other operand can have units or errors only", {
+  skip_if(getRversion() < "4.3.0") # chooseOpsMethod
+  x <- set_quantities(1000, "m", 3)
+  y <- set_units(2, "km")
+  e <- set_errors(2, 0.1)
+
+  expect_quantities(x + y, 3000, "m", 3)
+  expect_quantities(y + x, 3, "km", 0.003)
+  expect_quantities(x - y, -1000, "m", 3)
+  expect_quantities(x * y, 2000, "km*m", 6)
+  expect_quantities(x / y, 0.5, unitless, 0.0015)
+  expect_quantities(y / x, 2, unitless, 0.006)
+  expect_true(x < y)
+  expect_false(y < x)
+  expect_true(x == set_units(1, "km"))
+  expect_error(x + set_units(1, "s"))
+
+  expect_quantities(x * e, 2000, "m", sqrt(6^2 + 100^2))
+  expect_quantities(e * x, 2000, "m", sqrt(6^2 + 100^2))
+  expect_error(x + e)
+})
+
 test_that("logical operators work as expected", {
   xval <- 1.1:10.1/100
   yval <- xval - 0.001

@@ -44,9 +44,9 @@
 
 # Quantities with a single unit from elements that have the same one
 .mixed_single <- function(x, i) {
-  if (!.is_mixed(x)) return(x[i])
-  xx <- as_units(drop_errors(x)[i])
-  errors(xx) <- attr(x, "errors")[i]
+  if (!inherits(x, "mixed_units")) return(x[i])
+  xx <- as_units(.mixed_values(x)[i])
+  if (.is_mixed(x)) errors(xx) <- attr(x, "errors")[i]
   xx
 }
 
@@ -71,7 +71,7 @@
   if (n && (n %% n1 || n %% n2))
     warning("longer object length is not a multiple of shorter object length")
   nm <- if (n1 == n && !is.null(names(e1))) names(e1) else if (n2 == n) names(e2)
-  empty <- if (.is_mixed(e1)) e1[0] else e2[0]
+  empty <- .mixed_c(if (inherits(e1, "mixed_units")) e1[0] else e2[0])
 
   # a selection of elements is a new variable, but not if both are the same one
   same <- !is.null(attr(e1, "id")) && identical(attr(e1, "id"), attr(e2, "id"))
